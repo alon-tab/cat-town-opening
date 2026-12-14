@@ -620,7 +620,7 @@ jobs:
           def fetch(name,expected):
            for attempt in range(3):
             try:
-             with urllib.request.urlopen(BASE+quote(name,safe='/'),timeout=25) as res: data=res.read()
+             with urllib.request.urlopen(urllib.request.Request(BASE+quote(name,safe='/'),headers={'User-Agent':'CatTown-Release-Validation/1.0'}),timeout=25) as res: data=res.read()
              assert HASH(data)==expected, name+' base changed'; return data
             except (OSError, TimeoutError):
              if attempt==2:raise
@@ -635,7 +635,7 @@ jobs:
           def main():
            import sys
            entries=json.load(open(sys.argv[1],encoding='utf-8'))
-           with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:list(pool.map(assemble,entries.items()))
+           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(assemble,entries.items()))
            assert Path('site/index.html').is_file();print('Verified and built {} files'.format(len(entries)))
           
           if __name__=='__main__':main()
